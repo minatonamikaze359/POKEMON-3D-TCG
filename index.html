@@ -4,12 +4,931 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pokémon TCG 3D</title>
-    <link rel="manifest" href="manifest.json">
-    <link rel="stylesheet" href="style.css">
-    <script defer src="script.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+            perspective: 1000px;
+        }
+        
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 10px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            transform-style: preserve-3d;
+        }
+        
+        .logo {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #ffcb05;
+            text-shadow: 3px 3px 0 #2a75bb, 5px 5px 0 #3c5aa6;
+            margin-bottom: 10px;
+            transform: translateZ(20px);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: #ffde57;
+            transform: translateZ(15px);
+        }
+        
+        .promo-banner {
+            background: linear-gradient(to right, #ff5e00, #ffbb00);
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            transform-style: preserve-3d;
+            transform: translateZ(10px);
+        }
+        
+        .promo-banner h2 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+        
+        .promo-banner p {
+            font-size: 1rem;
+        }
+        
+        .packs-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            transform-style: preserve-3d;
+        }
+        
+        .pack {
+            width: 150px;
+            height: 200px;
+            background: linear-gradient(135deg, #3c5aa6, #2a75bb);
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+        }
+        
+        .pack:hover {
+            transform: translateY(-5px) rotateX(5deg);
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .pack:active {
+            transform: translateY(2px) scale(0.98);
+        }
+        
+        .pack-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            transform: translateZ(20px);
+        }
+        
+        .pack-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+            text-align: center;
+            transform: translateZ(15px);
+        }
+        
+        .pack-cost {
+            position: absolute;
+            bottom: 10px;
+            background: #ffcb05;
+            color: #3c5aa6;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            transform: translateZ(10px);
+        }
+        
+        .free-pack {
+            background: linear-gradient(135deg, #cc0000, #ff0000);
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            transform-style: preserve-3d;
+        }
+        
+        .button {
+            background: linear-gradient(to right, #ff5e00, #ffbb00);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+            transform-style: preserve-3d;
+        }
+        
+        .button:hover {
+            transform: translateY(-3px) translateZ(5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .button:active {
+            transform: translateY(1px);
+        }
+        
+        .collection {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 15px;
+            margin-top: 20px;
+            transform-style: preserve-3d;
+        }
+        
+        .collection h3 {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #ffcb05;
+            transform: translateZ(10px);
+        }
+        
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            transform-style: preserve-3d;
+        }
+        
+        .card {
+            background: linear-gradient(135deg, #2a75bb, #3c5aa6);
+            border-radius: 10px;
+            aspect-ratio: 2/3;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+            transform-style: preserve-3d;
+        }
+        
+        .card:hover {
+            transform: scale(1.05) rotateY(5deg);
+        }
+        
+        .card-image {
+            width: 100%;
+            height: 70%;
+            object-fit: cover;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+            transform: translateZ(5px);
+        }
+        
+        .card-name {
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-align: center;
+            padding: 5px;
+            height: 30%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            transform: translateZ(10px);
+        }
+        
+        .mega-card {
+            background: linear-gradient(135deg, #cc0000, #ff0000);
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            font-size: 1.2rem;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateZ(50px);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            z-index: 100;
+            display: none;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0% { transform: translateX(-50%) translateY(0px) translateZ(50px); }
+            50% { transform: translateX(-50%) translateY(-10px) translateZ(50px); }
+            100% { transform: translateX(-50%) translateY(0px) translateZ(50px); }
+        }
+        
+        .card-reveal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            display: none;
+            padding: 20px;
+            transform-style: preserve-3d;
+        }
+        
+        .revealed-card {
+            width: 280px;
+            height: 390px;
+            background: linear-gradient(135deg, #ffde57, #ffcb05);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            box-shadow: 0 0 30px rgba(255, 203, 5, 0.7);
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            animation: cardReveal 1s ease-out;
+        }
+        
+        @keyframes cardReveal {
+            0% { transform: scale(0.1) rotateY(180deg) translateZ(100px); opacity: 0; }
+            50% { transform: scale(1.2) rotateY(90deg) translateZ(50px); opacity: 1; }
+            100% { transform: scale(1) rotateY(0deg) translateZ(0); opacity: 1; }
+        }
+        
+        .card-type {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: #cc0000;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            transform: translateZ(20px);
+        }
+        
+        .card-name-large {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2a75bb;
+            text-align: center;
+            margin: 10px 0;
+            transform: translateZ(15px);
+        }
+        
+        .card-image-large {
+            width: 200px;
+            height: 200px;
+            object-fit: contain;
+            margin-bottom: 15px;
+            background: white;
+            border-radius: 10px;
+            padding: 10px;
+            transform: translateZ(10px);
+        }
+        
+        .card-stats {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-top: 10px;
+            transform: translateZ(15px);
+        }
+        
+        .stat {
+            background: #3c5aa6;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        
+        .close-reveal {
+            margin-top: 20px;
+            background: #ff5e00;
+            border: none;
+            border-radius: 50px;
+            color: white;
+            padding: 10px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transform: translateZ(10px);
+        }
+        
+        .empty-card {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            animation: floatParticle 10s infinite linear;
+        }
+        
+        @keyframes floatParticle {
+            0% { transform: translateY(100vh) translateX(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100px) translateX(100px) rotate(360deg); opacity: 0; }
+        }
+        
+        .coin-counter {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px 15px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transform: translateZ(20px);
+        }
+        
+        .coin-icon {
+            color: #ffcb05;
+            font-size: 1.2rem;
+        }
+        
+        .pack-opening {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 300;
+            display: none;
+            transform-style: preserve-3d;
+        }
+        
+        .pack-opening-content {
+            text-align: center;
+            transform-style: preserve-3d;
+        }
+        
+        .pack-opening-title {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            color: #ffcb05;
+            transform: translateZ(30px);
+        }
+        
+        .pack-opening-cards {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            transform-style: preserve-3d;
+        }
+        
+        .pack-card {
+            width: 120px;
+            height: 168px;
+            background: linear-gradient(135deg, #ffde57, #ffcb05);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transform-style: preserve-3d;
+            transition: transform 0.5s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .pack-card.flipped {
+            transform: rotateY(180deg);
+        }
+        
+        .pack-card-front, .pack-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+        }
+        
+        .pack-card-front {
+            background: linear-gradient(135deg, #3c5aa6, #2a75bb);
+            transform: rotateY(0deg);
+        }
+        
+        .pack-card-back {
+            background: linear-gradient(135deg, #ffde57, #ffcb05);
+            transform: rotateY(180deg);
+            flex-direction: column;
+            padding: 10px;
+        }
+        
+        .pack-card-image {
+            width: 80%;
+            height: 60%;
+            object-fit: contain;
+            margin-bottom: 5px;
+        }
+        
+        .pack-card-name {
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-align: center;
+            color: #2a75bb;
+        }
+        
+        @media (max-width: 500px) {
+            .packs-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .pack {
+                width: 80%;
+                max-width: 200px;
+            }
+            
+            .cards-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .revealed-card {
+                width: 90%;
+                max-width: 280px;
+                height: auto;
+                aspect-ratio: 2/3;
+            }
+            
+            .card-image-large {
+                width: 70%;
+                height: auto;
+                aspect-ratio: 1/1;
+            }
+            
+            .pack-opening-cards {
+                gap: 5px;
+            }
+            
+            .pack-card {
+                width: 100px;
+                height: 140px;
+            }
+        }
+    </style>
 </head>
 <body>
-    <h1>Pokémon TCG 3D</h1>
-    <p>Welcome to Pokémon TCG 3D! Explore your favorite Pokémon cards in 3D view.</p>
+    <div class="particles" id="particles"></div>
+    
+    <div class="coin-counter">
+        <i class="fas fa-coins coin-icon"></i>
+        <span id="coinCount">500</span>
+    </div>
+    
+    <div class="container">
+        <header>
+            <div class="logo">POKÉMON TCG</div>
+            <div class="subtitle">MEGA RISING EDITION</div>
+        </header>
+        
+        <div class="promo-banner">
+            <h2>Open two packs every day at no cost!</h2>
+            <p>MAX 24 packs available</p>
+        </div>
+        
+        <div class="packs-container">
+            <div class="pack free-pack" onclick="openPack('Mega Rising')">
+                <div class="pack-icon"><i class="fas fa-fire"></i></div>
+                <div class="pack-name">MEGA RISING</div>
+                <div class="pack-cost">FREE</div>
+            </div>
+            
+            <div class="pack" onclick="openPack('Mega Gyarados', 50)">
+                <div class="pack-icon"><i class="fas fa-water"></i></div>
+                <div class="pack-name">MEGA GYARADOS</div>
+                <div class="pack-cost">50 COINS</div>
+            </div>
+            
+            <div class="pack" onclick="openPack('Mega Blaziken', 50)">
+                <div class="pack-icon"><i class="fas fa-bolt"></i></div>
+                <div class="pack-name">MEGA BLAZIKEN</div>
+                <div class="pack-cost">50 COINS</div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="button" onclick="showNotification('More cards are now eligible for trade!')">Trade Cards</button>
+            <button class="button" onclick="showNotification('Select other booster packs')">Other Packs</button>
+        </div>
+        
+        <div class="collection">
+            <h3>Your Collection</h3>
+            <div class="cards-grid" id="cardsGrid">
+                <div class="loading">Open packs to collect cards!</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification">
+        More cards are now eligible for trade!
+    </div>
+    
+    <div class="card-reveal" id="cardReveal">
+        <div class="revealed-card">
+            <div class="card-type" id="cardType">MEGA</div>
+            <div class="card-name-large" id="cardName">Mega Charizard</div>
+            <img class="card-image-large" id="cardImage" src="" alt="Pokemon Card">
+            <div class="card-stats">
+                <div class="stat" id="cardHp">HP: 180</div>
+                <div class="stat" id="cardElement">TYPE: FIRE</div>
+            </div>
+        </div>
+        <button class="close-reveal" onclick="closeCardReveal()">Close</button>
+    </div>
+    
+    <div class="pack-opening" id="packOpening">
+        <div class="pack-opening-content">
+            <div class="pack-opening-title" id="packOpeningTitle">Mega Rising Pack</div>
+            <div class="pack-opening-cards" id="packOpeningCards">
+                <!-- Cards will be added here dynamically -->
+            </div>
+            <button class="close-reveal" onclick="closePackOpening()" style="margin-top: 30px;">Close</button>
+        </div>
+    </div>
+
+    <script>
+        // User's collection
+        let userCollection = [];
+        let allCards = [];
+        let coins = 500;
+        
+        // Initialize the game
+        function initGame() {
+            createParticles();
+            loadInitialCards();
+            updateCoinDisplay();
+        }
+        
+        // Create floating particles for background
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 30;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                // Random position
+                const left = Math.random() * 100;
+                const size = Math.random() * 10 + 5;
+                const animationDuration = Math.random() * 20 + 10;
+                const animationDelay = Math.random() * 5;
+                
+                particle.style.left = `${left}%`;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.animationDuration = `${animationDuration}s`;
+                particle.style.animationDelay = `${animationDelay}s`;
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+        
+        // Load initial cards
+        function loadInitialCards() {
+            // In a real implementation, this would fetch from an API
+            // For this demo, we'll use sample data
+            allCards = [
+                {
+                    id: "base1-1",
+                    name: "Alakazam",
+                    supertype: "Pokémon",
+                    subtypes: ["Stage 2"],
+                    hp: "80",
+                    types: ["Psychic"],
+                    images: { 
+                        small: "https://images.pokemontcg.io/base1/1.png", 
+                        large: "https://images.pokemontcg.io/base1/1_hires.png" 
+                    }
+                },
+                {
+                    id: "base1-2",
+                    name: "Blastoise",
+                    supertype: "Pokémon",
+                    subtypes: ["Stage 2"],
+                    hp: "100",
+                    types: ["Water"],
+                    images: { 
+                        small: "https://images.pokemontcg.io/base1/2.png", 
+                        large: "https://images.pokemontcg.io/base1/2_hires.png" 
+                    }
+                },
+                {
+                    id: "base1-3",
+                    name: "Chansey",
+                    supertype: "Pokémon",
+                    subtypes: ["Basic"],
+                    hp: "120",
+                    types: ["Colorless"],
+                    images: { 
+                        small: "https://images.pokemontcg.io/base1/3.png", 
+                        large: "https://images.pokemontcg.io/base1/3_hires.png" 
+                    }
+                },
+                {
+                    id: "base1-4",
+                    name: "Charizard",
+                    supertype: "Pokémon",
+                    subtypes: ["Stage 2"],
+                    hp: "120",
+                    types: ["Fire"],
+                    images: { 
+                        small: "https://images.pokemontcg.io/base1/4.png", 
+                        large: "https://images.pokemontcg.io/base1/4_hires.png" 
+                    }
+                },
+                {
+                    id: "base1-5",
+                    name: "Clefairy",
+                    supertype: "Pokémon",
+                    subtypes: ["Basic"],
+                    hp: "40",
+                    types: ["Colorless"],
+                    images: { 
+                        small: "https://images.pokemontcg.io/base1/5.png", 
+                        large: "https://images.pokemontcg.io/base1/5_hires.png" 
+                    }
+                },
+                {
+                    id: "base1-6",
+                    name: "Gyarados",
+                    supertype: "Pokémon",
+                    subtypes: ["Stage 1"],
+                    hp: "100",
+                    types: ["Water"],
+                    images: { 
+                        small: "https://images.pokemontcg.io/base1/6.png", 
+                        large: "https://images.pokemontcg.io/base1/6_hires.png" 
+                    }
+                },
+                {
+                    id: "base1-7",
+                    name: "Hitmonchan",
+                    supertype: "Pokémon",
+                    subtypes: ["Basic"],
+                    hp: "70",
+                    types: ["Fighting"],
+                    images: { 
+                        small: "https://images.pokemontcg.io/base1/7.png", 
+                        large: "https://images.pokemontcg.io/base1/7_hires.png" 
+                    }
+                },
+                {
+                    id: "base1-25",
+                    name: "Pikachu",
+                    supertype: "Pokémon",
+                    subtypes: ["Basic"],
+                    hp: "40",
+                    types: ["Lightning"],
+                    images: { 
+                        small: "https://images.pokemontcg.io/base1/25.png", 
+                        large: "https://images.pokemontcg.io/base1/25_hires.png" 
+                    }
+                }
+            ];
+            
+            showNotification("Pokémon TCG loaded successfully!");
+        }
+        
+        // Open a pack
+        function openPack(packName, cost = 0) {
+            if (cost > 0 && coins < cost) {
+                showNotification(`Not enough coins! You need ${cost} coins.`);
+                return;
+            }
+            
+            if (cost > 0) {
+                coins -= cost;
+                updateCoinDisplay();
+            }
+            
+            const newCards = [];
+            
+            // Add 5 random cards to the pack
+            for (let i = 0; i < 5; i++) {
+                const randomIndex = Math.floor(Math.random() * allCards.length);
+                newCards.push(allCards[randomIndex]);
+            }
+            
+            // Add to user's collection
+            userCollection = userCollection.concat(newCards);
+            
+            // Show pack opening animation
+            showPackOpening(packName, newCards);
+            
+            // Show notification
+            showNotification(`You opened a ${packName} pack and got ${newCards.length} new cards!`);
+        }
+        
+        // Show pack opening animation
+        function showPackOpening(packName, cards) {
+            const packOpening = document.getElementById('packOpening');
+            const packOpeningTitle = document.getElementById('packOpeningTitle');
+            const packOpeningCards = document.getElementById('packOpeningCards');
+            
+            packOpeningTitle.textContent = `${packName} Pack`;
+            packOpeningCards.innerHTML = '';
+            
+            cards.forEach(card => {
+                const cardElement = document.createElement('div');
+                cardElement.className = 'pack-card';
+                cardElement.innerHTML = `
+                    <div class="pack-card-front">
+                        <i class="fas fa-question" style="font-size: 2rem; color: white;"></i>
+                    </div>
+                    <div class="pack-card-back">
+                        <img class="pack-card-image" src="${card.images.small}" alt="${card.name}">
+                        <div class="pack-card-name">${card.name}</div>
+                    </div>
+                `;
+                
+                cardElement.onclick = function() {
+                    this.classList.toggle('flipped');
+                };
+                
+                packOpeningCards.appendChild(cardElement);
+            });
+            
+            packOpening.style.display = 'flex';
+            
+            // Auto-flip cards after a delay
+            setTimeout(() => {
+                const packCards = document.querySelectorAll('.pack-card');
+                packCards.forEach((card, index) => {
+                    setTimeout(() => {
+                        card.classList.add('flipped');
+                    }, index * 300);
+                });
+            }, 1000);
+        }
+        
+        // Close pack opening
+        function closePackOpening() {
+            document.getElementById('packOpening').style.display = 'none';
+            updateCollectionDisplay();
+        }
+        
+        // Update the collection display
+        function updateCollectionDisplay() {
+            const cardsGrid = document.getElementById('cardsGrid');
+            cardsGrid.innerHTML = '';
+            
+            if (userCollection.length === 0) {
+                cardsGrid.innerHTML = '<div class="loading">Open packs to collect cards!</div>';
+                return;
+            }
+            
+            userCollection.forEach((card, index) => {
+                const cardElement = document.createElement('div');
+                cardElement.className = `card ${card.name.toLowerCase().includes('mega') ? 'mega-card' : ''}`;
+                
+                if (card.images && card.images.small) {
+                    cardElement.innerHTML = `
+                        <img class="card-image" src="${card.images.small}" alt="${card.name}">
+                        <div class="card-name">${card.name}</div>
+                    `;
+                } else {
+                    cardElement.innerHTML = `
+                        <div class="empty-card">?</div>
+                        <div class="card-name">${card.name}</div>
+                    `;
+                }
+                
+                cardElement.onclick = () => showCardDetails(card);
+                cardsGrid.appendChild(cardElement);
+            });
+            
+            // Add empty card slots if collection is not full
+            const emptySlots = 6 - (userCollection.length % 6 || 6);
+            for (let i = 0; i < emptySlots && userCollection.length > 0; i++) {
+                const emptyCard = document.createElement('div');
+                emptyCard.className = 'card empty-card';
+                emptyCard.innerHTML = '+';
+                emptyCard.onclick = () => showNotification('Open more packs to get new cards!');
+                cardsGrid.appendChild(emptyCard);
+            }
+        }
+        
+        // Show card details in a reveal animation
+        function showCardDetails(card) {
+            document.getElementById('cardType').textContent = card.subtypes ? card.subtypes[0] : 'Basic';
+            document.getElementById('cardName').textContent = card.name;
+            
+            if (card.images && card.images.large) {
+                document.getElementById('cardImage').src = card.images.large;
+            } else {
+                document.getElementById('cardImage').src = '';
+                document.getElementById('cardImage').alt = card.name;
+            }
+            
+            document.getElementById('cardHp').textContent = `HP: ${card.hp || '??'}`;
+            document.getElementById('cardElement').textContent = `TYPE: ${card.types ? card.types[0] : 'Unknown'}`;
+            
+            document.getElementById('cardReveal').style.display = 'flex';
+        }
+        
+        // Close the card reveal
+        function closeCardReveal() {
+            document.getElementById('cardReveal').style.display = 'none';
+        }
+        
+        // Update coin display
+        function updateCoinDisplay() {
+            document.getElementById('coinCount').textContent = coins;
+        }
+        
+        // Show notification
+       
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Initialize the game when the page loads
+        window.onload = initGame;
+    </script>
 </body>
-</html>
+    </html>
